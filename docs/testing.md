@@ -90,8 +90,9 @@ a single boolean name first, then `assert eval _ok`. This is why every
 ## Suites
 
 ### `smoke`
-- **`start_to_menu`** — Start → dialogue → first menu → document reader. Covers
-  the core advance → menu → screen flow.
+- **`start_to_menu`** — Start → panorama demos → note lock (wrong note, then the
+  target melody via key presses) → first menu → document reader. Covers the
+  core advance → screen → keypress → menu flow.
 
 ### `integrity`
 Static checks (no display driving). Add a check here when you wire a new chapter
@@ -101,6 +102,8 @@ label or item — these catch "label not found" crashes deterministically.
 - **`items_registry_valid`** — every `ITEMS` entry has the required `name`/`img` keys.
 - **`companions_and_masks_defined`** — `companion_chars` and core state helpers
   (`stat_add`, `set_companion`, `break_mask`, `leon_take_wound`) are defined.
+- **`note_lock_logic`** — the demo note lock: a wrong note resets progress, the
+  target sequence unlocks, presses after unlocking change nothing.
 
 ### `playthrough`
 Headless full playthrough of **every story label** — one testcase per
@@ -163,7 +166,11 @@ other suites. While active it:
 - **Treats death as a valid ending**: `renpy.full_restart` (leon_game_over) is
   overridden to raise `_TestGameOver`, which the runner catches — the chapter is
   recorded as `ended_by='game_over'`, not a crash.
-- **Fast-skips dialogue** (`config.skipping='fast'`) so says do not block.
+- **Fast-skips dialogue** (`config.skipping='fast'`) so says do not block. It also
+  forces `preferences.skip_unseen=True` for the run — without it Ren'Py cancels
+  fast skipping at the first unseen line, the say blocks, and the test node is
+  re-entered re-entrantly (the executor ticks every frame), which double-wraps
+  the harness overrides and spirals into recursion.
 - **Detects sprite overlap** by wrapping `renpy.exports.show` / `renpy.config.show`
   (and `hide` / `scene`): every girl `show` is recorded into a live `{tag: slot}`
   map, and showing a girl into a slot already held by a *different* girl tag

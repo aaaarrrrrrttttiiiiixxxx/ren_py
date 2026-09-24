@@ -20,8 +20,26 @@ testsuite smoke:
         $ if _cb not in renpy.config.label_callbacks: renpy.config.label_callbacks.append(_cb)
 
     testcase start_to_menu:
-        description "Start → dialogue → first menu → document reader"
+        description "Start → panorama demos → note lock → first menu → document reader"
         click "Начать" raw until screen "say"
+        advance until screen "panorama_explore"
+        click "Продолжить" raw until not screen "panorama_explore"
+        advance until screen "keyboard_panorama_360"
+        click "Продолжить" raw until not screen "keyboard_panorama_360"
+        advance until screen "demo_note_lock"
+        keysym "K_5" until eval demo_note_miss
+        $ _ok = demo_note_miss and demo_note_progress == 0 and not demo_note_solved
+        assert eval _ok
+        keysym "K_1" until eval demo_note_done(1)
+        keysym "K_1" until eval demo_note_done(2)
+        keysym "K_8" until eval demo_note_done(3)
+        keysym "K_8" until eval demo_note_done(4)
+        keysym "K_0" until eval demo_note_done(5)
+        keysym "K_0" until eval demo_note_done(6)
+        keysym "K_8" until eval demo_note_solved
+        $ _ok = demo_note_solved and demo_note_progress == len(demo_note_sequence)
+        assert eval _ok
+        click "Продолжить" raw until not screen "demo_note_lock"
         advance until screen "choice"
         click "Дебют Гроба" raw until screen "document_reader"
         assert screen "document_reader"
@@ -104,6 +122,30 @@ testsuite integrity:
         $ mark_article_read('ch2_chess')
         $ _ok = (is_article_read('sport') and is_article_read('ch2_sport') and is_article_read('chess') and is_article_read('ch2_chess') and not is_article_read('joker') and not is_article_read('ch2_valet') and not is_article_read('notes') and not is_article_read('music'))
         $ read_articles.clear()
+        assert eval _ok
+
+    testcase note_lock_logic:
+        description "Note lock: wrong note resets progress, target sequence unlocks"
+        $ demo_note_reset()
+        $ demo_note_press("5")
+        $ _ok = demo_note_miss and demo_note_progress == 0 and not demo_note_solved
+        $ demo_note_press("1")
+        $ demo_note_press("1")
+        $ demo_note_press("8")
+        $ _ok = _ok and demo_note_progress == 3 and not demo_note_miss
+        $ demo_note_press("3")
+        $ _ok = _ok and demo_note_progress == 0 and demo_note_miss and not demo_note_solved
+        $ demo_note_press("1")
+        $ demo_note_press("1")
+        $ demo_note_press("8")
+        $ demo_note_press("8")
+        $ demo_note_press("0")
+        $ demo_note_press("0")
+        $ demo_note_press("8")
+        $ _ok = _ok and demo_note_solved and demo_note_progress == len(demo_note_sequence) and not demo_note_miss
+        $ demo_note_press("5")
+        $ _ok = _ok and demo_note_solved and demo_note_progress == len(demo_note_sequence)
+        $ demo_note_reset()
         assert eval _ok
 
 

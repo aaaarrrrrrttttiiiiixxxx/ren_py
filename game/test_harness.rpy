@@ -207,6 +207,8 @@ init python:
 
     def chapter_test_begin(schedule=None):
         import time
+        if _test_chapter['active']:
+            return
         try:
             renpy.execution.il_first_deadline = time.time() + 100000.0
             renpy.execution.il_second_deadline = 0.0
@@ -224,6 +226,7 @@ init python:
         o['skipping'] = renpy.config.skipping
         o['allow_skipping'] = renpy.config.allow_skipping
         o['_skipping'] = _skipping
+        o['skip_unseen'] = renpy.game.preferences.skip_unseen
         renpy.exports.show = _test_show_wrap
         renpy.config.show = _test_show_wrap
         renpy.exports.hide = _test_hide_wrap
@@ -237,6 +240,7 @@ init python:
         renpy.config.allow_skipping = True
         renpy.store._skipping = True
         renpy.config.skipping = 'fast'
+        renpy.game.preferences.skip_unseen = True
         _test_chapter['active'] = True
         _test_chapter['violations'] = []
         _test_chapter['seen'] = set()
@@ -251,6 +255,8 @@ init python:
         _test_chapter['decision_calls'] = 0
 
     def chapter_test_end():
+        if not _test_chapter['active']:
+            return
         o = _test_chapter['orig']
         renpy.exports.show = o['show']
         renpy.config.show = o['show']
@@ -265,6 +271,7 @@ init python:
         renpy.config.skipping = o['skipping']
         renpy.config.allow_skipping = o['allow_skipping']
         renpy.store._skipping = o['_skipping']
+        renpy.game.preferences.skip_unseen = o['skip_unseen']
         _test_chapter['active'] = False
 
     def _chapter_test_reset_state(companion_girl='mari'):
