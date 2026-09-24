@@ -125,26 +125,39 @@ testsuite integrity:
         assert eval _ok
 
     testcase note_lock_logic:
-        description "Note lock: wrong note resets progress, target sequence unlocks"
+        description "Note lock: hit window advances, wrong key or missed note resets, full melody unlocks"
         $ demo_note_reset()
+        $ demo_note_time_override = demo_note_hit_time(0)
         $ demo_note_press("5")
         $ _ok = demo_note_miss and demo_note_progress == 0 and not demo_note_solved
         $ demo_note_press("1")
+        $ _ok = _ok and demo_note_progress == 1 and not demo_note_miss
         $ demo_note_press("1")
-        $ demo_note_press("8")
-        $ _ok = _ok and demo_note_progress == 3 and not demo_note_miss
-        $ demo_note_press("3")
+        $ _ok = _ok and demo_note_progress == 1
+        $ demo_note_press("5")
         $ _ok = _ok and demo_note_progress == 0 and demo_note_miss and not demo_note_solved
+        $ demo_note_time_override = demo_note_hit_time(0)
         $ demo_note_press("1")
+        $ demo_note_time_override = demo_note_hit_time(1)
         $ demo_note_press("1")
+        $ demo_note_time_override = demo_note_hit_time(2)
         $ demo_note_press("8")
+        $ demo_note_time_override = demo_note_hit_time(3)
         $ demo_note_press("8")
+        $ demo_note_time_override = demo_note_hit_time(4)
         $ demo_note_press("0")
+        $ demo_note_time_override = demo_note_hit_time(5)
         $ demo_note_press("0")
+        $ demo_note_time_override = demo_note_hit_time(6)
         $ demo_note_press("8")
         $ _ok = _ok and demo_note_solved and demo_note_progress == len(demo_note_sequence) and not demo_note_miss
         $ demo_note_press("5")
         $ _ok = _ok and demo_note_solved and demo_note_progress == len(demo_note_sequence)
+        $ demo_note_reset()
+        $ demo_note_time_override = demo_note_hit_time(0) + demo_note_window + 0.01
+        $ demo_note_tick()
+        $ _ok = _ok and demo_note_miss and demo_note_progress == 0 and not demo_note_solved
+        $ demo_note_time_override = None
         $ demo_note_reset()
         assert eval _ok
 
