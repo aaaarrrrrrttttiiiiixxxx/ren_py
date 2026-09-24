@@ -16,7 +16,7 @@ define demo_note_keys = {
 define demo_note_sequence = ["1", "1", "8", "8", "0", "0", "8"]
 
 define demo_note_travel = 4.0
-define demo_note_gap = 1.8
+define demo_note_gap = 0.5
 define demo_note_window = 0.5
 define demo_note_start_delay = 1.2
 define demo_note_spawn_x = 2160
@@ -31,17 +31,6 @@ default demo_note_time_override = None
 
 init python:
     import time
-
-    def _note_peek():
-        try:
-            for e in pygame.event.copy_event_queue():
-                if getattr(e, 'test', False) or e.type == pygame.KEYDOWN:
-                    with open('/tmp/opencode/note_debug.txt', 'a') as _df:
-                        _df.write('QUEUE type=%s key=%s uni=%r test=%s\n' % (e.type, getattr(e, 'key', None), getattr(e, 'unicode', None), getattr(e, 'test', False)))
-        except Exception:
-            pass
-
-    config.periodic_callbacks.append(_note_peek)
 
     def demo_note_label(path):
         name = path.rsplit("/", 1)[-1]
@@ -102,11 +91,6 @@ init python:
 
     def demo_note_press(k):
         global demo_note_progress, demo_note_solved, demo_note_miss
-        try:
-            with open('/tmp/opencode/note_debug.txt', 'a') as _df:
-                _df.write('press %s t0=%s prog=%d solved=%s over=%s\n' % (k, demo_note_t0, demo_note_progress, demo_note_solved, demo_note_time_override))
-        except Exception:
-            pass
         path = demo_note_keys.get(k)
         if path:
             demo_note_play(path)
@@ -129,24 +113,6 @@ init python:
 
     def demo_note_tick():
         global demo_note_t0
-        try:
-            with open('/tmp/opencode/note_debug.txt', 'a') as _df:
-                _df.write('tick t0=%s prog=%d solved=%s trans=%s pause=%s supp=%s\n' % (demo_note_t0, demo_note_progress, demo_note_solved, renpy.display.interface.ongoing_transition, renpy.display.interface.trans_pause, renpy.display.interface.suppress_underlay))
-        except Exception:
-            pass
-        try:
-            import renpy.test.testkey as _tk
-            _od = _tk.queue_keysym
-            def _qk(node, name):
-                try:
-                    with open('/tmp/opencode/note_debug.txt', 'a') as _df:
-                        _df.write('QUEUE_KEYSYM %s\n' % name)
-                except Exception:
-                    pass
-                return _od(node, name)
-            _tk.queue_keysym = _qk
-        except Exception:
-            pass
         if demo_note_solved:
             return
         if demo_note_time_override is None and demo_note_t0 is None:
