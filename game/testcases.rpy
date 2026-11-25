@@ -20,26 +20,51 @@ testsuite smoke:
         $ if _cb not in renpy.config.label_callbacks: renpy.config.label_callbacks.append(_cb)
 
     testcase start_to_menu:
-        description "Start → panorama demos → note lock → first menu → document reader"
+        description "Start → note lock → panorama demos → first menu → document reader"
         click "Начать" raw until screen "say"
+        advance until screen "demo_note_lock"
+        $ demo_note_time_override = 0.0
+        keysym "K_q" until eval demo_note_miss
+        $ _ok = demo_note_miss and demo_note_progress == 0 and not demo_note_solved
+        assert eval _ok
+        $ demo_note_time_override = demo_note_hit_time(0)
+        keysym "K_q" until eval demo_note_done(1)
+        $ demo_note_time_override = demo_note_hit_time(1)
+        keysym "K_3" until eval demo_note_done(2)
+        $ demo_note_time_override = demo_note_hit_time(2)
+        keysym "K_t" until eval demo_note_done(3)
+        $ demo_note_time_override = demo_note_hit_time(3)
+        keysym "K_q" until eval demo_note_done(4)
+        $ demo_note_time_override = demo_note_hit_time(4)
+        keysym "K_r" until eval demo_note_done(5)
+        $ demo_note_time_override = demo_note_hit_time(5)
+        keysym "K_w" until eval demo_note_done(6)
+        $ demo_note_time_override = demo_note_hit_time(6)
+        keysym "K_q" until eval demo_note_done(7)
+        $ demo_note_time_override = demo_note_hit_time(7)
+        keysym "K_t" until eval demo_note_done(8)
+        $ demo_note_time_override = demo_note_hit_time(8)
+        keysym "K_6" until eval demo_note_done(9)
+        $ demo_note_time_override = demo_note_hit_time(9)
+        keysym "K_7" until eval demo_note_done(10)
+        $ demo_note_time_override = demo_note_hit_time(10)
+        keysym "K_r" until eval demo_note_done(11)
+        $ demo_note_time_override = demo_note_hit_time(11)
+        keysym "K_w" until eval demo_note_done(12)
+        $ demo_note_time_override = demo_note_hit_time(12)
+        keysym "K_r" until eval demo_note_done(13)
+        $ demo_note_time_override = demo_note_hit_time(13)
+        keysym "K_q" until eval demo_note_done(14)
+        $ demo_note_time_override = demo_note_hit_time(14)
+        keysym "K_w" until eval demo_note_solved
+        $ _ok = demo_note_solved and demo_note_progress == len(demo_note_sequence)
+        assert eval _ok
+        $ demo_note_time_override = None
+        click "Продолжить" raw until not screen "demo_note_lock"
         advance until screen "panorama_explore"
         click "Продолжить" raw until not screen "panorama_explore"
         advance until screen "keyboard_panorama_360"
         click "Продолжить" raw until not screen "keyboard_panorama_360"
-        advance until screen "demo_note_lock"
-        keysym "K_5" until eval demo_note_miss
-        $ _ok = demo_note_miss and demo_note_progress == 0 and not demo_note_solved
-        assert eval _ok
-        keysym "K_1" until eval demo_note_done(1)
-        keysym "K_1" until eval demo_note_done(2)
-        keysym "K_8" until eval demo_note_done(3)
-        keysym "K_8" until eval demo_note_done(4)
-        keysym "K_0" until eval demo_note_done(5)
-        keysym "K_0" until eval demo_note_done(6)
-        keysym "K_8" until eval demo_note_solved
-        $ _ok = demo_note_solved and demo_note_progress == len(demo_note_sequence)
-        assert eval _ok
-        click "Продолжить" raw until not screen "demo_note_lock"
         advance until screen "choice"
         click "Дебют Гроба" raw until screen "document_reader"
         assert screen "document_reader"
@@ -127,29 +152,49 @@ testsuite integrity:
     testcase note_lock_logic:
         description "Note lock: hit window advances, wrong key or missed note resets, full melody unlocks"
         $ demo_note_reset()
-        $ demo_note_time_override = demo_note_hit_time(0)
-        $ demo_note_press("5")
+        $ demo_note_time_override = 0.0
+        $ demo_note_press("q")
         $ _ok = demo_note_miss and demo_note_progress == 0 and not demo_note_solved
-        $ demo_note_press("1")
+        $ demo_note_reset()
+        $ demo_note_time_override = demo_note_hit_time(0)
+        $ demo_note_press("q")
         $ _ok = _ok and demo_note_progress == 1 and not demo_note_miss
-        $ demo_note_press("1")
-        $ _ok = _ok and demo_note_progress == 1
+        $ demo_note_time_override = demo_note_hit_time(1) - demo_note_window - 0.01
+        $ demo_note_press("3")
+        $ _ok = _ok and demo_note_progress == 0 and demo_note_miss and not demo_note_solved
+        $ demo_note_time_override = demo_note_hit_time(0)
         $ demo_note_press("5")
         $ _ok = _ok and demo_note_progress == 0 and demo_note_miss and not demo_note_solved
         $ demo_note_time_override = demo_note_hit_time(0)
-        $ demo_note_press("1")
+        $ demo_note_press("q")
         $ demo_note_time_override = demo_note_hit_time(1)
-        $ demo_note_press("1")
+        $ demo_note_press("3")
         $ demo_note_time_override = demo_note_hit_time(2)
-        $ demo_note_press("8")
+        $ demo_note_press("t")
         $ demo_note_time_override = demo_note_hit_time(3)
-        $ demo_note_press("8")
+        $ demo_note_press("q")
         $ demo_note_time_override = demo_note_hit_time(4)
-        $ demo_note_press("0")
+        $ demo_note_press("r")
         $ demo_note_time_override = demo_note_hit_time(5)
-        $ demo_note_press("0")
+        $ demo_note_press("w")
         $ demo_note_time_override = demo_note_hit_time(6)
-        $ demo_note_press("8")
+        $ demo_note_press("q")
+        $ demo_note_time_override = demo_note_hit_time(7)
+        $ demo_note_press("t")
+        $ demo_note_time_override = demo_note_hit_time(8)
+        $ demo_note_press("6")
+        $ demo_note_time_override = demo_note_hit_time(9)
+        $ demo_note_press("7")
+        $ demo_note_time_override = demo_note_hit_time(10)
+        $ demo_note_press("r")
+        $ demo_note_time_override = demo_note_hit_time(11)
+        $ demo_note_press("w")
+        $ demo_note_time_override = demo_note_hit_time(12)
+        $ demo_note_press("r")
+        $ demo_note_time_override = demo_note_hit_time(13)
+        $ demo_note_press("q")
+        $ demo_note_time_override = demo_note_hit_time(14)
+        $ demo_note_press("w")
         $ _ok = _ok and demo_note_solved and demo_note_progress == len(demo_note_sequence) and not demo_note_miss
         $ demo_note_press("5")
         $ _ok = _ok and demo_note_solved and demo_note_progress == len(demo_note_sequence)
