@@ -36,7 +36,7 @@ define demo_note_spawn_x = 2160
 define demo_note_hit_x = 960
 
 define demo_note_line_ypos = 294
-define demo_note_line_ysize = 296
+define demo_note_line_ysize = 297
 define demo_note_flash_dur = 0.35
 
 define demo_piano_ypos = 800
