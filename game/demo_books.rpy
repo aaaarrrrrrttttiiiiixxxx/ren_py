@@ -401,11 +401,6 @@ screen bookshelf_game():
                         text _("Жанр: %s") % BOOKS[bookshelf_selected]['genre'] style "book_desc_line"
                         null height 4
                         text _("Теперь выберите место на полке.") style "book_desc_hint"
-        else:
-            frame:
-                style "book_desc_frame"
-                pos (56, 44)
-                text _("Выберите книгу на полу.") style "book_desc_hint"
 
     if bookshelf_done:
         add Solid("#000000a8")
