@@ -12,6 +12,7 @@ define e = Character('Эйлин', color="#c8ffc8")
 # Игра начинается здесь:
 label start:
     show screen group_panel
+    call demo_books
     call demo_note_lock
     call demo_panorama
 

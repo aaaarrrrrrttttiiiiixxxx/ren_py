@@ -90,7 +90,8 @@ a single boolean name first, then `assert eval _ok`. This is why every
 ## Suites
 
 ### `smoke`
-- **`start_to_menu`** — Start → panorama demos → note lock (wrong note, then the
+- **`start_to_menu`** — Start → book sorting minigame (books placed via
+  `1`–`5`/`Q`–`T` keys, bonus asserted) → note lock (wrong note, then the
   target melody via key presses) → first menu → document reader. Covers the
   core advance → screen → keypress → menu flow.
 
@@ -104,6 +105,9 @@ label or item — these catch "label not found" crashes deterministically.
   (`stat_add`, `set_companion`, `break_mask`, `leon_take_wound`) are defined.
 - **`note_lock_logic`** — the demo note lock: a wrong note resets progress, the
   target sequence unlocks, presses after unlocking change nothing.
+- **`books_game_logic`** — the book sorting minigame: registry/artwork complete,
+  every rule order is a valid permutation, evaluation matches each target
+  sequence to its stat, wrong order gives nothing, the stat is awarded once.
 
 ### `playthrough`
 Headless full playthrough of **every story label** — one testcase per

@@ -20,8 +20,24 @@ testsuite smoke:
         $ if _cb not in renpy.config.label_callbacks: renpy.config.label_callbacks.append(_cb)
 
     testcase start_to_menu:
-        description "Start → note lock → panorama demos → first menu → document reader"
+        description "Start → book minigame → note lock → panorama demos → first menu → document reader"
         click "Начать" raw until screen "say"
+        advance until screen "bookshelf_game"
+        keysym "K_4" until eval bookshelf_sel_is(3)
+        keysym "K_q" until eval bookshelf_slot_is(0, 3)
+        keysym "K_3" until eval bookshelf_sel_is(2)
+        keysym "K_w" until eval bookshelf_slot_is(1, 2)
+        keysym "K_5" until eval bookshelf_sel_is(4)
+        keysym "K_e" until eval bookshelf_slot_is(2, 4)
+        keysym "K_1" until eval bookshelf_sel_is(0)
+        keysym "K_r" until eval bookshelf_slot_is(3, 0)
+        keysym "K_2" until eval bookshelf_sel_is(1)
+        keysym "K_t" until eval bookshelf_slot_is(4, 1)
+        $ _ok = bookshelf_done and bookshelf_bonus == "organization"
+        assert eval _ok
+        $ _ok = stat_get("leon", "organization") == 2
+        assert eval _ok
+        click "Продолжить" raw until not screen "bookshelf_game"
         advance until screen "demo_note_lock"
         $ demo_note_time_override = 0.0
         keysym "K_q" until eval demo_note_miss
@@ -156,6 +172,11 @@ testsuite integrity:
         $ mark_article_read('ch2_chess')
         $ _ok = (is_article_read('sport') and is_article_read('ch2_sport') and is_article_read('chess') and is_article_read('ch2_chess') and not is_article_read('joker') and not is_article_read('ch2_valet') and not is_article_read('notes') and not is_article_read('music'))
         $ read_articles.clear()
+        assert eval _ok
+
+    testcase books_game_logic:
+        description "Book minigame: registry, sequences, evaluation, stat award"
+        $ _ok = bookshelf_selfcheck()
         assert eval _ok
 
     testcase note_lock_logic:

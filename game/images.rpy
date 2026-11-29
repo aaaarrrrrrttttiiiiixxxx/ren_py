@@ -120,6 +120,7 @@ init 10 python:
             "physics": "physics_classroom.png",
             "chemistry": "chemistry_classroom.png",
             "library": "library.png",
+            "library_minigame": "library_minigame.png",
             "reading_room": "reading_room.png",
             "geography": "geography_classroom.png",
             "journalism": "journalism_club.png",
