@@ -242,6 +242,7 @@ label ch4_2_kara_reveal:
     n "Но поскальзывается на разлитом масле..."
     n "И натыкается прямо на маску..."
     $ set_possessed(companion, 'kara')
+    $ renpy.hide(companion)
     l "Постой!"
     n "Леон пытается поймать девушку..."
     n "Но поскальзывается сам..."
@@ -256,11 +257,8 @@ label ch4_2_kara_reveal:
     n "Леон перепрыгивает через раздаточный стол и возвращается в столовую..."
     l "Так..."
     l "Ну и где же ты?"
-    python:
-        try:
-            renpy.show(companion + " mask kara")
-        except Exception:
-            pass
+    if renpy.can_show(companion + " mask kara"):
+        $ renpy.show(companion + " mask kara")
     kara "Ха?"
     kara "Ничтожество..."
     kara "И как ты планируешь меня победить?.."
@@ -271,11 +269,8 @@ label ch4_2_kara_reveal:
 label ch4_2_kara_fight:
     scene bg cafeteria
     with dissolve
-    python:
-        try:
-            renpy.show(companion + " mask kara")
-        except Exception:
-            pass
+    if renpy.can_show(companion + " mask kara"):
+        $ renpy.show(companion + " mask kara")
 
     call parry(items=[("Уклониться влево","left"), ("Уклониться вправо","right")], prompt="Летящий стул!")
 
@@ -304,6 +299,7 @@ label ch4_2_kara_fight:
     n "Маска раскалывается в его руках..."
     n "Девушка падает на пол без сознания..."
     n "Через мгновение она открывает глаза..."
+    $ c_show("worried")
     companion_char "Леон?.."
     companion_char "Что произошло?.."
     l "Все позади..."

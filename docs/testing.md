@@ -118,7 +118,13 @@ it `call`s) without UI interaction and asserts two invariants:
 
 There is also **`_selftest_overlap_detected`**, a self-test that intentionally
 shows two girls on the same slot and asserts the harness reports a violation —
-it guarantees the overlap detector itself works.
+it guarantees the overlap detector itself works. Its siblings
+**`_selftest_enemy_overlap_detected`** (a girl and an enemy on one slot) and
+**`_selftest_missing_image_detected`** (a `renpy.show` of an unregistered
+image) do the same for the two extra detector rules. The `integrity` suite's
+**`girl_sprites_resolvable`** checks statically that every `c_show` emotion
+maps to a registered image for every girl (including Helena and Sylvia, whose
+image names differ from the other girls').
 
 #### Sprite positions and the overlap rule
 The detector classifies every shown girl into one of five horizontal slots and
@@ -131,6 +137,19 @@ flags two different girl tags sharing a slot:
 | `center` | 0.5 | built-in `center` / `sprite_center`, and **no-`at` default** |
 | `right` | 0.70–1.0 | built-in `right`, `sprite_right` |
 | `far_right` | 0.88 | `sprite_far_right` / `far_right` |
+
+Besides girl-vs-girl slot sharing, the detector also flags:
+
+- **girl + big enemy on the same slot** — the enemy tags `zombie`, `skeleton`,
+  `ash`, `leader`, `newt`, `snake` are tracked in the same slot map (the rat is
+  not: it uses a custom offset transform and is placed next to the girl on
+  purpose). If an enemy and a girl are shown at the same position, the chapter
+  reports a `slot` violation.
+- **shows of images that do not resolve** — every `renpy.show` / `show` with a
+  name that matches no registered image is recorded as `missing image: ...`.
+  Ren'Py renders such shows as on-screen error text instead of raising, so
+  without this check a bad sprite name (e.g. a mask that has no art) fails
+  silently. `renpy.can_show(...)` is the cheap way to guard a dynamic show.
 
 Notes for staging scenes:
 - **`show X` with no `at` lands at center** (Ren'Py default placement) — it
@@ -166,20 +185,24 @@ other suites. While active it:
 - **Treats death as a valid ending**: `renpy.full_restart` (leon_game_over) is
   overridden to raise `_TestGameOver`, which the runner catches — the chapter is
   recorded as `ended_by='game_over'`, not a crash.
+- **Spreads the run budget across companions**: `max_runs` (default 100) is
+  split evenly between the five companions, so Helena and Sylvia paths are
+  always exercised even in branch-heavy chapters.
 - **Fast-skips dialogue** (`config.skipping='fast'`) so says do not block. It also
   forces `preferences.skip_unseen=True` for the run — without it Ren'Py cancels
   fast skipping at the first unseen line, the say blocks, and the test node is
   re-entered re-entrantly (the executor ticks every frame), which double-wraps
   the harness overrides and spirals into recursion.
 - **Detects sprite overlap** by wrapping `renpy.exports.show` / `renpy.config.show`
-  (and `hide` / `scene`): every girl `show` is recorded into a live `{tag: slot}`
-  map, and showing a girl into a slot already held by a *different* girl tag
-  records a violation. (`renpy.config.show` is `renpy.exports.show`, but it holds
-  the original reference, so both the statement path and the python path
-  `c_show`/`show_girl` must be patched.)
+  (and `hide` / `scene`): every girl or big-enemy `show` is recorded into a live
+  `{tag: slot}` map, and showing into a slot already held by a *different*
+  tracked tag records a violation. Shows whose image name resolves to nothing
+  record a `missing image` violation. (`renpy.config.show` is
+  `renpy.exports.show`, but it holds the original reference, so both the
+  statement path and the python path `c_show`/`show_girl` must be patched.)
 
-Results are left in `store._last_chapter_run` (`label`, `ended_by`, `error`,
-`violations`, `menu_calls`) and, for diagnostics, appended to
+Results are left in `store._last_chapter_run` (`label`, `violations`,
+`errors`, `runs`) and, for diagnostics, appended to
 `/tmp/opencode/chapter_runs.txt`.
 
 ### Adding a story-label test
@@ -191,9 +214,12 @@ When you add a new `prologue_*` or `chapter_X_Y` label, add a testcase to the
 testcase chapter_X_Y:
     $ chapter_test_run("chapter_X_Y")
     $ _r = _last_chapter_run
-    $ _ok = (not _r['error']) and (not _r['violations'])
+    $ _ok = (not _r['errors']) and (not _r['violations'])
     assert eval _ok
 ```
+
+(Note the key is `errors` (plural) in the aggregated result; the per-run
+dict from `_run_once` uses `error`.)
 
 If the label needs different starting state (a specific companion, an item
 absent, a mask broken), extend `_chapter_test_reset_state()` or set it inside the

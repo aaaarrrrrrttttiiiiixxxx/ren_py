@@ -276,24 +276,44 @@ init python:
         'alice':  {'sad': 'worried', 'confident': 'happy'},
         'mari':   {'angry': 'worried', 'confident': 'happy'},
         'shinna': {'happy': 'confident', 'sad': 'worried'},
-        'helena': {},
-        'sylvia': {},
+    }
+
+    GIRL_EMO_CANONICAL = {
+        'alice':  ['neutral', 'happy', 'worried', 'angry'],
+        'mari':   ['neutral', 'happy', 'worried', 'sad'],
+        'shinna': ['neutral', 'confident', 'worried', 'angry'],
+    }
+
+    SIDE_GIRL_EMO = {
+        'helena': {
+            'smile': 'smile', 'closed_smile': 'smile', 'opensmile': 'opensmile',
+            'frown': 'frown', 'closed_frown': 'frown', 'worried': 'frown',
+            'happy': 'smile', 'angry': 'frown', 'sad': 'frown',
+            'confident': 'smile', 'neutral': 'smile',
+        },
+        'sylvia': {
+            'smile': 'smile', 'closed_smile': 'smile', 'opensmile': 'open',
+            'frown': 'frown', 'closed_frown': 'frown', 'worried': 'frown',
+            'happy': 'smile', 'angry': 'open', 'sad': 'frown',
+            'confident': 'smile', 'neutral': 'smile',
+        },
     }
 
     def normalize_emo(girl, emo):
         if emo is None or emo == '':
-            return 'neutral'
+            emo = 'neutral'
         e = emo.strip().lower()
+        side = SIDE_GIRL_EMO.get(girl)
+        if side is not None:
+            if e in side:
+                return side[e]
+            return side.get(EMO_TO_KEY.get(e, e), side['neutral'])
         key = EMO_TO_KEY.get(e, e)
-        avail = GIRL_EMO_FALLBACK.get(girl, {})
-        if girl in ('alice', 'mari', 'shinna'):
-            canonical = {
-                'alice': ['neutral', 'happy', 'worried', 'angry'],
-                'mari': ['neutral', 'happy', 'worried', 'sad'],
-                'shinna': ['neutral', 'confident', 'worried', 'angry'],
-            }[girl]
-            if key not in canonical:
-                key = avail.get(key, 'neutral')
+        canonical = GIRL_EMO_CANONICAL.get(girl)
+        if canonical is None:
+            return key
+        if key not in canonical:
+            key = GIRL_EMO_FALLBACK.get(girl, {}).get(key, 'neutral')
         return key
 
     def girl_sprite_name(girl, emo='neutral'):
@@ -315,4 +335,4 @@ init python:
     def show_companion_mask(mask_id):
         if not companion:
             return
-        renpy.show(companion + " mask " + mask_id)
+        renpy.show(companion + " mask " + mask_id, [sprite_right])

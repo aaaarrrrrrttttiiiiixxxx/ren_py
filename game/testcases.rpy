@@ -141,6 +141,15 @@ testsuite integrity:
         $ _ok = not _missing
         assert eval _ok
 
+    testcase girl_sprites_resolvable:
+        description "Every c_show emotion resolves to a registered image for every girl"
+        $ _emos = ['smile', 'frown', 'closed_smile', 'closed_frown', 'opensmile', 'worried', 'neutral', 'happy', 'sad', 'angry', 'confident']
+        $ _girls = ['alice', 'mari', 'shinna', 'helena', 'sylvia']
+        $ _bad = [(g, e) for g in _girls for e in _emos if renpy.can_show(girl_sprite_name(g, e)) is None]
+        $ _masks = [(g, mk) for g in ['alice', 'mari', 'shinna'] for mk in ['genro', 'dokuto', 'burai'] if renpy.can_show(g + " mask " + mk) is None]
+        $ _ok = (not _bad) and (not _masks)
+        assert eval _ok
+
     testcase article_read_cross_chapter_blocked:
         description "Prologue and ch2 article ids share read state"
         $ mark_article_read('sport')
@@ -218,122 +227,134 @@ testsuite playthrough:
         $ _has_viol = bool(_r['violations'])
         assert eval _has_viol
 
+    testcase _selftest_enemy_overlap_detected:
+        $ chapter_test_run("_enemy_overlap_self_test", companions=['mari'])
+        $ _r = _last_chapter_run
+        $ _has_viol = bool(_r['violations'])
+        assert eval _has_viol
+
+    testcase _selftest_missing_image_detected:
+        $ chapter_test_run("_missing_image_self_test", companions=['mari'])
+        $ _r = _last_chapter_run
+        $ _has_viol = bool(_r['violations'])
+        assert eval _has_viol
+
     testcase prologue_1:
         $ chapter_test_run("prologue_1")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase prologue_2:
         $ chapter_test_run("prologue_2")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase prologue_3:
         $ chapter_test_run("prologue_3")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase prologue_4:
         $ chapter_test_run("prologue_4")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_1_1:
         $ chapter_test_run("chapter_1_1")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_1_2:
         $ chapter_test_run("chapter_1_2")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_1_3:
         $ chapter_test_run("chapter_1_3")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_1_4:
         $ chapter_test_run("chapter_1_4")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_2_1:
         $ chapter_test_run("chapter_2_1")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_2_2:
         $ chapter_test_run("chapter_2_2")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_2_3:
         $ chapter_test_run("chapter_2_3")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_2_4:
         $ chapter_test_run("chapter_2_4")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_3_1:
         $ chapter_test_run("chapter_3_1")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_3_2:
         $ chapter_test_run("chapter_3_2")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_3_3:
         $ chapter_test_run("chapter_3_3")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_3_4:
         $ chapter_test_run("chapter_3_4")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_4_1:
         $ chapter_test_run("chapter_4_1")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_4_2:
         $ chapter_test_run("chapter_4_2")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_4_3:
         $ chapter_test_run("chapter_4_3")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok
 
     testcase chapter_explore_floor2:
         $ chapter_test_run("chapter_explore_floor2")
         $ _r = _last_chapter_run
-        $ _ok = (not _r['violations'])
+        $ _ok = (not _r['errors']) and (not _r['violations'])
         assert eval _ok

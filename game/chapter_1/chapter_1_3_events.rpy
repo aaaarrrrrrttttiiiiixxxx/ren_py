@@ -264,6 +264,8 @@ label ch1_3_generator_room:
 
     n "Девушке кладет на плечо руку охранник..."
 
+    $ renpy.hide(companion)
+
     show zombie guard at sprite_center
     with dissolve
 
@@ -274,8 +276,6 @@ label ch1_3_generator_room:
     $ c_say("АААААААААААААААААААААА")
 
     n "Девушка убегает..."
-
-    $ renpy.hide(companion)
 
     l "Постой!"
 

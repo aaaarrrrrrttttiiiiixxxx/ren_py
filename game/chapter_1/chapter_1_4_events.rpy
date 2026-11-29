@@ -141,10 +141,14 @@ label ch1_4_scene2_archive_with_genro:
 
     n "Леон пробирается в архив и замечает стоящую к нему спиной Девушку."
 
+    $ c_show("neutral")
+
     l "[companion_display]!"
 
     n "Леон хватает Девушку за руку..."
     n "Она испаряется прямо на его глазах..."
+
+    $ renpy.hide(companion)
 
     genro "Привет, Леон!"
 
@@ -152,6 +156,9 @@ label ch1_4_scene2_archive_with_genro:
     n "Выделяется лишь яркая желтая маска Они на лице"
 
     $ set_possessed(companion, 'genro')
+
+    if companion in ('alice', 'mari', 'shinna'):
+        $ show_companion_mask('genro')
 
     l "Кто..."
     l "Кто ты? И что ты сделала с Девушкой?"
