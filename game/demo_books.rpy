@@ -57,7 +57,6 @@ define BOOKCASE_XPOS = 1215
 define BOOKCASE_YPOS = 2
 define BOOKCASE_ZOOM = 1.56
 define BOOKSHELF_SLOT_X0 = 1277
-define BOOKSHELF_SLOT_W = 114
 define BOOKSHELF_TOP_Y = 120
 define BOOKSHELF_BOTTOM_Y = 490
 define SHELF_BOOK_ZOOM = 0.84
@@ -140,6 +139,22 @@ init python:
             return
         bookshelf_hover = None
         renpy.restart_interaction()
+
+    def bookshelf_layout():
+        x = BOOKSHELF_SLOT_X0
+        rv = []
+        for i in range(5):
+            bid = bookshelf_slots[i]
+            w = BOOK_SHELF_W[bid] if bid else 0
+            rv.append((i, bid, x, w))
+            x += w
+        return rv
+
+    def bookshelf_book_center(bid):
+        for i, b, x, w in bookshelf_layout():
+            if b == bid:
+                return (x + w // 2, (BOOKSHELF_TOP_Y + BOOKSHELF_BOTTOM_Y) // 2)
+        return (BOOKSHELF_SLOT_X0, (BOOKSHELF_TOP_Y + BOOKSHELF_BOTTOM_Y) // 2)
 
     def bookshelf_take(bid):
         global bookshelf_slots, bookshelf_hover
@@ -236,6 +251,13 @@ init python:
         ok = ok and bookshelf_hover == BOOK_KEYS[3]
         bookshelf_hover_clear(BOOK_KEYS[3])
         ok = ok and bookshelf_hover is None
+        bookshelf_slots[:] = [BOOK_KEYS[0], BOOK_KEYS[1], None, None, None]
+        layout = bookshelf_layout()
+        ok = ok and layout[0][2] == BOOKSHELF_SLOT_X0
+        ok = ok and layout[0][3] == BOOK_SHELF_W[BOOK_KEYS[0]]
+        ok = ok and layout[1][2] == layout[0][2] + layout[0][3]
+        ok = ok and layout[1][3] == BOOK_SHELF_W[BOOK_KEYS[1]]
+        ok = ok and layout[2][2] == layout[1][2] + layout[1][3]
         for rule in BOOK_RULES:
             bookshelf_reset()
             bookshelf_slots[:] = list(rule['order'])
@@ -262,8 +284,10 @@ init python:
 
 
 init 10 python:
+    BOOK_SHELF_W = {}
     BOOK_SHADOW_ZOOM = {}
     for _bk in BOOK_KEYS:
+        BOOK_SHELF_W[_bk] = int(round(renpy.image_size('images/minigame/book_%s.png' % _bk)[0] * SHELF_BOOK_ZOOM))
         _bw = renpy.image_size('images/minigame/book_%s_floor.png' % _bk)[0]
         BOOK_SHADOW_ZOOM[_bk] = _bw * FLOOR_BOOK_ZOOM * 0.9 / 260.0
     del _bk
@@ -331,28 +355,26 @@ screen bookshelf_game():
         ypos BOOKCASE_YPOS
         zoom BOOKCASE_ZOOM
 
-    for i in range(5):
-        $ _bid = bookshelf_slots[i]
+    $ _layout = bookshelf_layout()
+    for _i, _bid, _x, _w in _layout:
         if _bid:
             add "images/minigame/book_%s.png" % _bid:
-                xanchor 0.5
-                xpos int(BOOKSHELF_SLOT_X0 + (i + 0.5) * BOOKSHELF_SLOT_W)
+                xpos _x
                 ypos BOOKSHELF_BOTTOM_Y
                 yanchor 1.0
                 zoom SHELF_BOOK_ZOOM
-        button:
-            xpos int(BOOKSHELF_SLOT_X0 + i * BOOKSHELF_SLOT_W)
-            ypos BOOKSHELF_TOP_Y
-            xsize BOOKSHELF_SLOT_W
-            ysize BOOKSHELF_BOTTOM_Y - BOOKSHELF_TOP_Y
-            background None
-            if _bid and not bookshelf_done:
+    for _i, _bid, _x, _w in _layout:
+        if _bid and not bookshelf_done:
+            button:
+                xpos _x
+                ypos BOOKSHELF_TOP_Y
+                xsize _w
+                ysize BOOKSHELF_BOTTOM_Y - BOOKSHELF_TOP_Y
+                background None
                 hover_background Frame("#ffd54a2e", 8, 8, 8, 8)
-                action Function(bookshelf_shelf_click, i)
+                action Function(bookshelf_shelf_click, _i)
                 hovered Function(bookshelf_hover_set, _bid)
                 unhovered Function(bookshelf_hover_clear, _bid)
-            else:
-                action None
 
     for _bid in BOOK_KEYS:
         if _bid not in bookshelf_slots:

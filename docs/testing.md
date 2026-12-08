@@ -107,9 +107,10 @@ label or item — these catch "label not found" crashes deterministically.
 - **`note_lock_logic`** — the demo note lock: a wrong note resets progress, the
   target sequence unlocks, presses after unlocking change nothing.
 - **`books_game_logic`** — the book sorting minigame: registry/artwork complete,
-  left-to-right shelving, moving a shelved book to the end, hover state,
-  every rule order is a valid permutation, evaluation matches each target
-  sequence to its stat, wrong order gives nothing, the stat is awarded once.
+  left-to-right shelving, flush-left packing with no gaps, moving a shelved
+  book to the end, hover state, every rule order is a valid permutation,
+  evaluation matches each target sequence to its stat, wrong order gives
+  nothing, the stat is awarded once.
 
 ### `playthrough`
 Headless full playthrough of **every story label** — one testcase per
