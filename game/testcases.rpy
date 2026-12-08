@@ -23,16 +23,18 @@ testsuite smoke:
         description "Start → book minigame → note lock → panorama demos → first menu → document reader"
         click "Начать" raw until screen "say"
         advance until screen "bookshelf_game"
-        keysym "K_4" until eval bookshelf_sel_is(3)
-        keysym "K_q" until eval bookshelf_slot_is(0, 3)
-        keysym "K_3" until eval bookshelf_sel_is(2)
-        keysym "K_w" until eval bookshelf_slot_is(1, 2)
-        keysym "K_5" until eval bookshelf_sel_is(4)
-        keysym "K_e" until eval bookshelf_slot_is(2, 4)
-        keysym "K_1" until eval bookshelf_sel_is(0)
-        keysym "K_r" until eval bookshelf_slot_is(3, 0)
-        keysym "K_2" until eval bookshelf_sel_is(1)
-        keysym "K_t" until eval bookshelf_slot_is(4, 1)
+        move pos (BOOKSHELF_FLOOR["pigs"][0], BOOKSHELF_FLOOR["pigs"][1] - 40) until eval bookshelf_hover_is(3)
+        assert eval bookshelf_hover_is(3)
+        move pos (960, 600) until eval bookshelf_hover_none()
+        click pos (BOOKSHELF_FLOOR["pigs"][0], BOOKSHELF_FLOOR["pigs"][1] - 40) until eval bookshelf_slot_is(0, 3)
+        keysym "K_3" until eval bookshelf_slot_is(1, 2)
+        move pos (BOOKSHELF_SLOT_X0 + BOOKSHELF_SLOT_W // 2, (BOOKSHELF_TOP_Y + BOOKSHELF_BOTTOM_Y) // 2) until eval bookshelf_hover_is(3)
+        assert eval bookshelf_hover_is(3)
+        click pos (BOOKSHELF_SLOT_X0 + BOOKSHELF_SLOT_W // 2, (BOOKSHELF_TOP_Y + BOOKSHELF_BOTTOM_Y) // 2) until eval bookshelf_slot_is(1, 3)
+        click pos (BOOKSHELF_SLOT_X0 + BOOKSHELF_SLOT_W // 2, (BOOKSHELF_TOP_Y + BOOKSHELF_BOTTOM_Y) // 2) until eval bookshelf_slot_is(0, 3)
+        keysym "K_5" until eval bookshelf_slot_is(2, 4)
+        keysym "K_1" until eval bookshelf_slot_is(3, 0)
+        keysym "K_2" until eval bookshelf_slot_is(4, 1)
         $ _ok = bookshelf_done and bookshelf_bonus == "organization"
         assert eval _ok
         $ _ok = stat_get("leon", "organization") == 2

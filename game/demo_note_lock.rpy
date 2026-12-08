@@ -29,10 +29,10 @@ define demo_note_scan = {
 }
 
 define demo_note_travel = 4.0
-define demo_note_gap = 0.5
+define demo_note_gap = 0.7
 define demo_note_window = 0.5
 define demo_note_start_delay = 1.2
-define demo_note_spawn_x = 2160
+define demo_note_spawn_x = 2400
 define demo_note_hit_x = 960
 
 define demo_note_line_ypos = 294

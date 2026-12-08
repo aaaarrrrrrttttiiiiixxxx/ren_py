@@ -50,17 +50,17 @@ define BOOK_KEYS = ['sapiens', 'musketeers', 'legend', 'pigs', 'alive']
 
 define BOOKSHELF_KEYS = {
     '1': 30, '2': 31, '3': 32, '4': 33, '5': 34,
-    'q': 20, 'w': 26, 'e': 8, 'r': 21, 't': 23, 'x': 27,
+    'q': 20, 'w': 26, 'e': 8, 'r': 21, 't': 23,
 }
 
-define BOOKCASE_XPOS = 1302
+define BOOKCASE_XPOS = 1215
 define BOOKCASE_YPOS = 2
-define BOOKCASE_ZOOM = 0.78
-define BOOKSHELF_SLOT_X0 = 1333
-define BOOKSHELF_SLOT_W = 57
-define BOOKSHELF_TOP_Y = 61
-define BOOKSHELF_BOTTOM_Y = 242
-define SHELF_BOOK_ZOOM = 0.42
+define BOOKCASE_ZOOM = 1.56
+define BOOKSHELF_SLOT_X0 = 1277
+define BOOKSHELF_SLOT_W = 114
+define BOOKSHELF_TOP_Y = 120
+define BOOKSHELF_BOTTOM_Y = 490
+define SHELF_BOOK_ZOOM = 0.84
 define FLOOR_BOOK_ZOOM = 0.75
 define BOOKSHELF_FLOOR_PAD = 28
 define BOOKSHELF_FLOOR = {
@@ -73,7 +73,7 @@ define BOOKSHELF_FLOOR = {
 define BOOKSHELF_SHADOW_OFFSET = {'sapiens': 43, 'musketeers': 60, 'legend': 36, 'pigs': 37, 'alive': 67}
 
 default bookshelf_slots = [None, None, None, None, None]
-default bookshelf_selected = None
+default bookshelf_hover = None
 default bookshelf_done = False
 default bookshelf_bonus = None
 
@@ -115,57 +115,59 @@ init python:
 
     def bookshelf_key_press(k):
         if k in ('1', '2', '3', '4', '5'):
-            bookshelf_select(BOOK_KEYS[int(k) - 1])
+            bookshelf_take(BOOK_KEYS[int(k) - 1])
         elif k in ('q', 'w', 'e', 'r', 't'):
-            bookshelf_place('qwert'.index(k))
-        elif k == 'x':
-            bookshelf_deselect()
+            bookshelf_shelf_click('qwert'.index(k))
 
     def bookshelf_reset():
-        global bookshelf_slots, bookshelf_selected, bookshelf_done, bookshelf_bonus
+        global bookshelf_slots, bookshelf_hover, bookshelf_done, bookshelf_bonus
         bookshelf_slots = [None, None, None, None, None]
-        bookshelf_selected = None
+        bookshelf_hover = None
         bookshelf_done = False
         bookshelf_bonus = None
         renpy.restart_interaction()
 
-    def bookshelf_select(bid):
-        global bookshelf_selected
+    def bookshelf_hover_set(bid):
+        global bookshelf_hover
+        if bookshelf_hover == bid:
+            return
+        bookshelf_hover = bid
+        renpy.restart_interaction()
+
+    def bookshelf_hover_clear(bid):
+        global bookshelf_hover
+        if bookshelf_hover != bid:
+            return
+        bookshelf_hover = None
+        renpy.restart_interaction()
+
+    def bookshelf_take(bid):
+        global bookshelf_slots, bookshelf_hover
         if bookshelf_done or bid is None or bid in bookshelf_slots:
             return
-        bookshelf_selected = None if bookshelf_selected == bid else bid
-        renpy.restart_interaction()
-
-    def bookshelf_deselect():
-        global bookshelf_selected
-        if bookshelf_selected is None:
+        try:
+            i = bookshelf_slots.index(None)
+        except ValueError:
             return
-        bookshelf_selected = None
-        renpy.restart_interaction()
-
-    def bookshelf_slot_click(i):
-        if bookshelf_done:
-            return
-        if bookshelf_selected is not None:
-            bookshelf_place(i)
-        else:
-            bookshelf_take_back(i)
-
-    def bookshelf_place(i):
-        global bookshelf_slots, bookshelf_selected
-        if bookshelf_done or bookshelf_selected is None or not 0 <= i < 5:
-            return
-        bookshelf_slots[i] = bookshelf_selected
-        bookshelf_selected = None
+        bookshelf_slots[i] = bid
+        if bookshelf_hover == bid:
+            bookshelf_hover = None
         if all(b is not None for b in bookshelf_slots):
             bookshelf_finish()
         renpy.restart_interaction()
 
-    def bookshelf_take_back(i):
-        global bookshelf_slots
-        if bookshelf_done or not 0 <= i < 5 or bookshelf_slots[i] is None:
+    def bookshelf_shelf_click(i):
+        global bookshelf_slots, bookshelf_hover
+        if bookshelf_done or not 0 <= i < 5:
             return
-        bookshelf_slots[i] = None
+        bid = bookshelf_slots[i]
+        if bid is None:
+            return
+        books = [b for b in bookshelf_slots if b is not None and b != bid]
+        books.append(bid)
+        books.extend([None] * (5 - len(books)))
+        bookshelf_slots = books
+        bookshelf_hover = None
         renpy.restart_interaction()
 
     def bookshelf_evaluate():
@@ -185,8 +187,11 @@ init python:
         if bookshelf_bonus:
             stat_add('leon', bookshelf_bonus, 1)
 
-    def bookshelf_sel_is(i):
-        return bookshelf_selected == BOOK_KEYS[i]
+    def bookshelf_hover_is(i):
+        return bookshelf_hover == BOOK_KEYS[i]
+
+    def bookshelf_hover_none():
+        return bookshelf_hover is None
 
     def bookshelf_slot_is(i, j):
         return bookshelf_slots[i] == BOOK_KEYS[j]
@@ -195,7 +200,7 @@ init python:
         return BOOK_KEYS[i] not in bookshelf_slots
 
     def bookshelf_selfcheck():
-        global bookshelf_slots, bookshelf_selected, bookshelf_done, bookshelf_bonus
+        global bookshelf_slots, bookshelf_hover, bookshelf_done, bookshelf_bonus
         ok = sorted(BOOK_KEYS) == sorted(BOOKS.keys())
         ok = ok and len(BOOK_RULES) == 5
         stats = set()
@@ -212,10 +217,25 @@ init python:
         ok = ok and renpy.loadable('images/bg/locations/library_minigame.png')
         ok = ok and renpy.has_label('demo_books')
         saved_slots = list(bookshelf_slots)
-        saved_selected = bookshelf_selected
+        saved_hover = bookshelf_hover
         saved_done = bookshelf_done
         saved_bonus = bookshelf_bonus
         org_before = stat_get('leon', 'organization')
+        bookshelf_reset()
+        bookshelf_take(BOOK_KEYS[0])
+        bookshelf_take(BOOK_KEYS[1])
+        bookshelf_take(BOOK_KEYS[2])
+        ok = ok and bookshelf_slots[:3] == [BOOK_KEYS[0], BOOK_KEYS[1], BOOK_KEYS[2]]
+        bookshelf_shelf_click(0)
+        ok = ok and bookshelf_slots[:3] == [BOOK_KEYS[1], BOOK_KEYS[2], BOOK_KEYS[0]]
+        bookshelf_shelf_click(4)
+        ok = ok and bookshelf_slots[:3] == [BOOK_KEYS[1], BOOK_KEYS[2], BOOK_KEYS[0]]
+        bookshelf_take(BOOK_KEYS[0])
+        ok = ok and bookshelf_slots[:3] == [BOOK_KEYS[1], BOOK_KEYS[2], BOOK_KEYS[0]]
+        bookshelf_hover_set(BOOK_KEYS[3])
+        ok = ok and bookshelf_hover == BOOK_KEYS[3]
+        bookshelf_hover_clear(BOOK_KEYS[3])
+        ok = ok and bookshelf_hover is None
         for rule in BOOK_RULES:
             bookshelf_reset()
             bookshelf_slots[:] = list(rule['order'])
@@ -227,7 +247,6 @@ init python:
         ok = ok and bookshelf_bonus is None
         bookshelf_reset()
         bookshelf_slots[:] = list(BOOK_RULES[0]['order'])
-        bookshelf_selected = BOOK_KEYS[0]
         bookshelf_finish()
         ok = ok and bookshelf_done and bookshelf_bonus == 'organization'
         ok = ok and stat_get('leon', 'organization') == org_before + 1
@@ -235,7 +254,7 @@ init python:
         ok = ok and stat_get('leon', 'organization') == org_before + 1
         bookshelf_reset()
         bookshelf_slots[:] = saved_slots
-        bookshelf_selected = saved_selected
+        bookshelf_hover = saved_hover
         bookshelf_done = saved_done
         bookshelf_bonus = saved_bonus
         char_stats['leon']['organization'] = org_before
@@ -313,13 +332,6 @@ screen bookshelf_game():
         zoom BOOKCASE_ZOOM
 
     for i in range(5):
-        add Solid("#ffd97788"):
-            xpos int(BOOKSHELF_SLOT_X0 + (i + 0.5) * BOOKSHELF_SLOT_W - 1)
-            ypos BOOKSHELF_BOTTOM_Y - 16
-            xsize 3
-            ysize 16
-
-    for i in range(5):
         $ _bid = bookshelf_slots[i]
         if _bid:
             add "images/minigame/book_%s.png" % _bid:
@@ -334,29 +346,32 @@ screen bookshelf_game():
             xsize BOOKSHELF_SLOT_W
             ysize BOOKSHELF_BOTTOM_Y - BOOKSHELF_TOP_Y
             background None
-            hover_background Frame("#ffd54a2e", 8, 8, 8, 8)
-            if _bid or bookshelf_selected:
-                action Function(bookshelf_slot_click, i)
+            if _bid and not bookshelf_done:
+                hover_background Frame("#ffd54a2e", 8, 8, 8, 8)
+                action Function(bookshelf_shelf_click, i)
+                hovered Function(bookshelf_hover_set, _bid)
+                unhovered Function(bookshelf_hover_clear, _bid)
             else:
                 action None
 
     for _bid in BOOK_KEYS:
         if _bid not in bookshelf_slots:
             $ _fx, _fy = BOOKSHELF_FLOOR[_bid]
-            $ _sel = (bookshelf_selected == _bid)
             add Transform("images/minigame/book_shadow.png", xzoom=BOOK_SHADOW_ZOOM[_bid], yzoom=BOOK_SHADOW_ZOOM[_bid]):
                 xanchor 0.5
                 xpos int(_fx + BOOKSHELF_SHADOW_OFFSET[_bid] * FLOOR_BOOK_ZOOM)
                 ypos _fy + BOOKSHELF_FLOOR_PAD - 20
                 yanchor 0.5
             imagebutton:
-                idle Transform(("images/minigame/book_%s_glow.png" % _bid) if _sel else ("images/minigame/book_%s_floor.png" % _bid), zoom=FLOOR_BOOK_ZOOM)
+                idle Transform("images/minigame/book_%s_floor.png" % _bid, zoom=FLOOR_BOOK_ZOOM)
                 hover Transform("images/minigame/book_%s_glow.png" % _bid, zoom=FLOOR_BOOK_ZOOM)
                 xpos _fx
                 xanchor 0.5
                 ypos _fy + BOOKSHELF_FLOOR_PAD
                 yanchor 1.0
-                action Function(bookshelf_select, _bid)
+                action Function(bookshelf_take, _bid)
+                hovered Function(bookshelf_hover_set, _bid)
+                unhovered Function(bookshelf_hover_clear, _bid)
 
     if not bookshelf_done:
         text _("РАССТАВЬТЕ КНИГИ"):
@@ -366,9 +381,9 @@ screen bookshelf_game():
             color "#ffd977"
             outlines [(2, "#000000cc", 0, 0)]
 
-        text _("Клик по книге — описание,\nклик по полке — поставить на место"):
+        text _("Наведите на книгу — описание.\nКлик по книге на полу — поставить на полку.\nКлик по книге на полке — переставить в конец."):
             xalign 0.5
-            yalign 0.062
+            yalign 0.068
             size 22
             color "#f0e6c8"
             outlines [(2, "#000000b8", 0, 0)]
@@ -377,30 +392,33 @@ screen bookshelf_game():
         $ _placed = sum(1 for b in bookshelf_slots if b)
         text _("На полке: %d / 5") % _placed:
             xalign 0.5
-            yalign 0.135
+            yalign 0.155
             size 26
             color "#ffffff"
             outlines [(2, "#000000b8", 0, 0)]
 
     if not bookshelf_done:
-        if bookshelf_selected:
+        if bookshelf_hover:
             frame:
                 style "book_desc_frame"
                 pos (56, 44)
                 hbox:
                     spacing 24
-                    add Transform("images/minigame/book_%s_cover.png" % bookshelf_selected, zoom=0.55):
+                    add Transform("images/minigame/book_%s_cover.png" % bookshelf_hover, zoom=0.55):
                         yalign 0.5
                     vbox:
                         spacing 8
                         yalign 0.5
-                        text BOOKS[bookshelf_selected]['title'] style "book_desc_title"
-                        text BOOKS[bookshelf_selected]['author'] style "book_desc_line"
-                        text _("Год: %d") % BOOKS[bookshelf_selected]['year'] style "book_desc_line"
-                        text _("Страниц: %d") % BOOKS[bookshelf_selected]['pages'] style "book_desc_line"
-                        text _("Жанр: %s") % BOOKS[bookshelf_selected]['genre'] style "book_desc_line"
+                        text BOOKS[bookshelf_hover]['title'] style "book_desc_title"
+                        text BOOKS[bookshelf_hover]['author'] style "book_desc_line"
+                        text _("Год: %d") % BOOKS[bookshelf_hover]['year'] style "book_desc_line"
+                        text _("Страниц: %d") % BOOKS[bookshelf_hover]['pages'] style "book_desc_line"
+                        text _("Жанр: %s") % BOOKS[bookshelf_hover]['genre'] style "book_desc_line"
                         null height 4
-                        text _("Теперь выберите место на полке.") style "book_desc_hint"
+                        if bookshelf_hover in bookshelf_slots:
+                            text _("Клик — переставить в конец.") style "book_desc_hint"
+                        else:
+                            text _("Клик — поставить на полку.") style "book_desc_hint"
 
     if bookshelf_done:
         add Solid("#000000a8")
@@ -433,7 +451,7 @@ label demo_books:
 
     n "Вечерний свет льётся сквозь высокие окна старой библиотеки."
     n "На полу брошены пять книг — их так никто и не вернул на место."
-    n "Кликните по книге, чтобы рассмотреть её, а затем по свободному месту на верхней полке шкафа."
+    n "Наведите на книгу, чтобы рассмотреть её, а кликом поставьте на верхнюю полку шкафа."
 
     $ quick_menu = False
     hide screen group_panel

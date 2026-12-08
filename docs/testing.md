@@ -90,10 +90,11 @@ a single boolean name first, then `assert eval _ok`. This is why every
 ## Suites
 
 ### `smoke`
-- **`start_to_menu`** — Start → book sorting minigame (books placed via
-  `1`–`5`/`Q`–`T` keys, bonus asserted) → note lock (wrong note, then the
-  target melody via key presses) → first menu → document reader. Covers the
-  core advance → screen → keypress → menu flow.
+- **`start_to_menu`** — Start → book sorting minigame (hover shows the
+  description, `1`–`5` shelve floor books, `Q`–`T` move a shelved book to the
+  end, bonus asserted) → note lock (wrong note, then the target melody via key
+  presses) → first menu → document reader. Covers the core advance → screen →
+  keypress → menu flow.
 
 ### `integrity`
 Static checks (no display driving). Add a check here when you wire a new chapter
@@ -106,6 +107,7 @@ label or item — these catch "label not found" crashes deterministically.
 - **`note_lock_logic`** — the demo note lock: a wrong note resets progress, the
   target sequence unlocks, presses after unlocking change nothing.
 - **`books_game_logic`** — the book sorting minigame: registry/artwork complete,
+  left-to-right shelving, moving a shelved book to the end, hover state,
   every rule order is a valid permutation, evaluation matches each target
   sequence to its stat, wrong order gives nothing, the stat is awarded once.
 
